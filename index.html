@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colin · petabyte404</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: black;
+      font-family: 'Segoe UI', 'Courier New', monospace, system-ui;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    canvas#matrix {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    .card {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-radius: 2rem 0.5rem 2rem 0.5rem;
+      border: 2px solid #1e4a1e;
+      box-shadow: 0 0 20px #1e4a1e, 0 0 5px #1e4a1e inset;
+      padding: 2.5rem 2.5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-gif {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid #2e6b2e;
+      box-shadow: 0 0 20px #1e4a1e;
+      object-fit: cover;
+      background: #0a1a0a;
+    }
+
+    .name-age h1 {
+      font-size: 2.8rem;
+      font-weight: 600;
+      color: #8bc34a;
+      text-shadow: 0 0 8px #1e4a1e;
+      line-height: 1.1;
+      margin-bottom: 0.2rem;
+    }
+
+    .name-age h1 span {
+      font-size: 1.8rem;
+      background: rgba(20, 50, 20, 0.8);
+      border: 1px solid #2e6b2e;
+      padding: 0.2rem 1rem;
+      border-radius: 60px;
+      margin-left: 0.8rem;
+      box-shadow: 0 0 8px #1e4a1e;
+    }
+
+    .nickname {
+      font-size: 1.3rem;
+      color: #6aab6a;
+      text-shadow: 0 0 5px #1e4a1e;
+      margin-top: 0.1rem;
+      letter-spacing: 1px;
+      background: rgba(0, 15, 0, 0.5);
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      display: inline-block;
+      border: 1px dashed #2e6b2e;
+    }
+
+    /* Discord Presence - einfacher Text, wie früher */
+    .discord-presence {
+      margin: 1rem 0 1.2rem 0;
+      font-size: 1.1rem;
+      color: #adcf8c;
+      background: rgba(30, 70, 30, 0.2);
+      padding: 0.3rem 0rem;
+      border-radius: 0px;
+      display: block;
+      border-left: 3px solid #2e6b2e;
+      padding-left: 1rem;
+    }
+
+    .hello-text {
+      background: rgba(10, 25, 10, 0.6);
+      border-radius: 2rem 1rem 2rem 1rem;
+      padding: 1.8rem 2rem;
+      margin: 1.5rem 0 2rem 0;
+      border: 1px dashed #2e6b2e;
+    }
+
+    .hello-text p {
+      font-size: 1.4rem;
+      line-height: 1.5;
+      color: #a5d6a5;
+    }
+
+    .hello-text strong {
+      color: #b7e1b7;
+      background: rgba(30, 80, 30, 0.5);
+      padding: 0.1rem 0.3rem;
+      border-radius: 9px;
+    }
+
+    .music-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.8rem 0 2rem 0;
+      background: rgba(0, 15, 0, 0.5);
+      padding: 0.8rem 1.5rem;
+      border-radius: 60px;
+      border: 1px solid #2e6b2e;
+      width: fit-content;
+    }
+
+    .music-row span {
+      font-size: 1.3rem;
+      color: #8bc34a;
+    }
+
+    .music-tag {
+      background: #1e3a1e;
+      padding: 0.3rem 1.2rem;
+      border-radius: 60px;
+      color: #adcf8c;
+      border: 1px solid #2e6b2e;
+      font-weight: 500;
+    }
+
+    .games-headline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2rem 0 1.2rem 0;
+      font-size: 1.5rem;
+      color: #6aab6a;
+      border-bottom: 2px dotted #2e6b2e;
+      padding-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .games-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .game-badge {
+      background: rgba(0, 15, 0, 0.8);
+      border: 1px solid #2e6b2e;
+      border-radius: 40px;
+      padding: 0.5rem 1.5rem;
+      font-size: 1.2rem;
+      color: #adcf8c;
+      box-shadow: 0 2px 0 #0f2b0f;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .favorite-section {
+      background: rgba(0, 10, 0, 0.7);
+      border-radius: 1.8rem 0.8rem 1.8rem 0.8rem;
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem 2rem;
+      margin: 2rem 0 2rem 0;
+      border: 2px solid #2e6b2e;
+      flex-wrap: wrap;
+    }
+
+    .favorite-label {
+      color: #7ba07b;
+      font-size: 1.3rem;
+      letter-spacing: 0.5px;
+    }
+
+    .lieblingszahl {
+      font-family: 'Fira Mono', monospace;
+      font-size: 3.5rem;
+      font-weight: 700;
+      background: black;
+      padding: 0.1rem 1.4rem;
+      border-radius: 90px;
+      color: #6ba06b;
+      text-shadow: 0 0 15px #1e4a1e;
+      border: 3px solid #2e6b2e;
+    }
+
+    .social-section {
+      margin-top: 2.5rem;
+      border-top: 2px dotted #1e4a1e;
+      padding-top: 1.5rem;
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.2rem 2rem;
+      justify-content: center;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 10, 0, 0.6);
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      border: 1px solid #2e6b2e;
+      color: #8bc34a;
+      font-size: 1.1rem;
+      text-decoration: none;
+      transition: 0.1s;
+    }
+
+    .social-item:hover {
+      background: #1e3a1e;
+      border-color: #6aab6a;
+      color: #e0f2d0;
+      box-shadow: 0 0 12px #1e4a1e;
+    }
+
+    .social-item span {
+      font-size: 1.4rem;
+    }
+
+    @media (max-width: 550px) {
+      .card { padding: 1.5rem; }
+      .profile-header { gap: 1rem; }
+      .name-age h1 { font-size: 2.2rem; }
+      .hello-text p { font-size: 1.2rem; }
+      .social-row { gap: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div class="card">
+    <div class="profile-header">
+      <img src="profile.gif" alt="Colin profil" class="profile-gif" onerror="this.style.backgroundColor='#1e3a1e'; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%232e6b2e%22/><text x=%2250%22 y=%2265%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%238bc34a%22>👤</text></svg>'">
+      <div class="name-age">
+        <h1>Colin <span id="alterAnzeige">?</span></h1>
+        <div class="nickname">Nickname: Petabyte</div>
+      </div>
+    </div>
+
+    <div class="hello-text">
+      <p>
+        Hallo, ich bin Colin und interessiere mich sehr für Hardware & Software. Aktuell lerne ich HTML und Python und zocke in meiner Freizeit :D.
+      </p>
+    </div>
+
+    <div class="music-row">
+      <span>🎧</span>
+      <span class="music-tag">Chill House</span>
+      <span class="music-tag">Techno</span>
+    </div>
+
+    <div class="games-headline">
+      <span>🎮</span> Spiele die ich zocke
+    </div>
+    <div class="games-grid">
+      <div class="game-badge"><span>🚓</span> Majestic RP (GTA 5 RP)</div>
+      <div class="game-badge"><span>🔫</span> GrandRP (GTA 5 RP)</div>
+      <div class="game-badge"><span>🗡️</span> World of Warcraft</div>
+      <div class="game-badge"><span>⛏️</span> Minecraft</div>
+      <div class="game-badge"><span>🥽</span> Beat Saber</div>
+      <div class="game-badge"><span>🚛</span> Euro Truck Simulator 2</div>
+    </div>
+
+    <div class="favorite-section">
+      <span class="favorite-label">🔢 lieblingszahl</span>
+      <span class="lieblingszahl">404</span>
+    </div>
+
+    <div class="social-section">
+      <div class="social-row">
+        <a href="#" class="social-item" target="_blank"><span>📱</span> TikTok: @Petabyte404</a>
+        <a href="#" class="social-item" target="_blank"><span>🐙</span> GitHub: Petabyte404</a>
+        <a href="#" class="social-item" target="_blank"><span>▶️</span> YouTube: Petabyte404</a>
+        <a href="#" class="social-item" target="_blank"><span>💬</span> Discord: Petabyte404</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Alter automatisch (24.07.2010)
+      const GEBURTSTAG = new Date(2010, 6, 24);
+      function berechneAlter() {
+        const heute = new Date();
+        let alter = heute.getFullYear() - GEBURTSTAG.getFullYear();
+        const gebDiesesJahr = new Date(heute.getFullYear(), GEBURTSTAG.getMonth(), GEBURTSTAG.getDate());
+        if (heute < gebDiesesJahr) alter--;
+        return alter;
+      }
+      function updateAlter() {
+        const el = document.getElementById('alterAnzeige');
+        if (el) el.textContent = berechneAlter() + ' Jahre';
+      }
+      updateAlter();
+      setInterval(updateAlter, 1000 * 60 * 60 * 6);
+
+      // Discord Presence - einfacher Text-Wechsel (optional)
+      function updateDiscordPresence() {
+        const presenceText = document.getElementById('presenceText');
+        
+        // Simulierte Aktivitäten (wechselt alle 10 Sekunden)
+        const activities = [
+          "🎮 Spielt Majestic RP (GTA 5 RP)",
+          "🎧 Hört Chill House",
+          "🛠️ Lernt Python",
+          "🚛 Fährt ETS2",
+          "⚙️ Bastelt an Hardware",
+          "🎵 Hört Techno"
+        ];
+        
+        let index = 2; // Starte mit "Lernt Python" (Index 2)
+        presenceText.textContent = activities[index];
+        
+        setInterval(() => {
+          index = (index + 1) % activities.length;
+          presenceText.textContent = activities[index];
+        }, 10000);
+      }
+      
+      // Starte Discord Presence Simulation (optional, kann auch weg)
+      updateDiscordPresence();
+
+      // Matrix Regen
+      const canvas = document.getElementById('matrix');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      function setCanvasSize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
+      }
+      setCanvasSize();
+
+      const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*+±§";
+      const charArray = chars.split('');
+      const fontSize = 20;
+      const columns = Math.ceil(w / fontSize);
+      const drops = new Array(columns).fill(1);
+
+      function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1f4f1f';
+        ctx.font = fontSize + 'px "Courier New", monospace';
+        ctx.shadowColor = '#173017';
+        ctx.shadowBlur = 4;
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = charArray[Math.floor(Math.random() * charArray.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+          ctx.fillText(text, x, y);
+          if (y > h && Math.random() > 0.975) drops[i] = 0;
+          drops[i] += 0.4 + Math.random() * 0.5;
+        }
+      }
+
+      let matrixInterval = setInterval(drawMatrix, 55);
+      window.addEventListener('resize', () => {
+        setCanvasSize();
+        const newCols = Math.ceil(w / fontSize);
+        drops.length = newCols;
+        for (let i = 0; i < newCols; i++) {
+          if (drops[i] === undefined) drops[i] = Math.random() * 100;
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearInterval(matrixInterval);
+        else matrixInterval = setInterval(drawMatrix, 55);
+      });
+    })();
+  </script>
+  <noscript><div style="color:#2e6b2e; background:black; padding:1rem;">Bitte JavaScript aktivieren.</div></noscript>
+</body>
+</html>
